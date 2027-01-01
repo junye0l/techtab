@@ -9,6 +9,7 @@ TechTab ("Tech Tab - 새 탭에서 만나는 빅테크 개발 블로그") is a C
 - `extension/` — the Chrome extension (React + TypeScript + Vite, MV3, `chrome_url_overrides.newtab`)
 - `worker/` — Cloudflare Worker + D1 backend that scrapes RSS feeds hourly and serves them as JSON
 - `docs/` — static promo landing page + privacy policy, served via GitHub Pages at `techtab.kr` (custom domain; `docs/CNAME`)
+  - The landing page is **generated**: edit `landing/` (`text.json`, `faq.json`, `head/`, `page.html`, `app.js`, `sources.json`) and run `python3 landing/build.py`, which overwrites `docs/index.html`, `docs/{en,ja,zh}/index.html`, and `docs/landing/app.js`. CSS, fonts, and icons are edited directly in `docs/landing/`. `/` always opens in Korean (no browser-language switching, so crawlers index each language at its own URL).
 
 ## Commands
 

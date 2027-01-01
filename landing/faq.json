@@ -1,0 +1,74 @@
+{
+  "ko": [
+    {
+      "q": "Tech Tab은 뭔가요?",
+      "a": "기술 블로그 51곳과 AI 팀 20곳의 새 글을 크롬 새 탭에 모아 보여주는 무료 확장 프로그램이에요."
+    },
+    {
+      "q": "어떤 블로그를 볼 수 있나요?",
+      "a": "국내 23곳, 글로벌 17곳, 일본 11곳의 기술 블로그와 AI 팀 20곳의 소식을 매시간 모아요."
+    },
+    {
+      "q": "영어나 일본어 글도 한국어로 보이나요?",
+      "a": "글 제목은 한국어로 자동 번역돼요. 누르면 원문으로 이동해요."
+    },
+    {
+      "q": "가입해야 하나요?",
+      "a": "아니요. 설정과 북마크는 내 브라우저에만 저장돼요."
+    }
+  ],
+  "en": [
+    {
+      "q": "What is Tech Tab?",
+      "a": "A free Chrome extension that shows new posts from 51 engineering blogs and 20 AI teams on your new-tab page."
+    },
+    {
+      "q": "Which blogs does it cover?",
+      "a": "23 Korean, 17 global, and 11 Japanese engineering blogs, plus news from 20 AI teams, collected every hour."
+    },
+    {
+      "q": "Can I read Korean and Japanese posts in English?",
+      "a": "Post titles are machine-translated into English. Clicking one opens the original post."
+    },
+    {
+      "q": "Do I need an account?",
+      "a": "No. Your settings and bookmarks are stored only in your browser."
+    }
+  ],
+  "ja": [
+    {
+      "q": "Tech Tabとは何ですか？",
+      "a": "技術ブログ51件とAIチーム20組の新着記事を、Chromeの新しいタブにまとめて表示する無料の拡張機能です。"
+    },
+    {
+      "q": "どのブログを読めますか？",
+      "a": "韓国23件、グローバル17件、日本11件の技術ブログと、AIチーム20組の記事を1時間ごとに集めています。"
+    },
+    {
+      "q": "英語や韓国語の記事も日本語で表示されますか？",
+      "a": "記事のタイトルは日本語に自動翻訳されます。クリックすると原文が開きます。"
+    },
+    {
+      "q": "登録は必要ですか？",
+      "a": "いいえ。設定とブックマークはお使いのブラウザにのみ保存されます。"
+    }
+  ],
+  "zh": [
+    {
+      "q": "Tech Tab 是什麼？",
+      "a": "這是一款免費的 Chrome 擴充功能，在新分頁集中顯示 51 個技術部落格與 20 個 AI 團隊的最新文章。"
+    },
+    {
+      "q": "可以看到哪些部落格？",
+      "a": "每小時收集韓國 23 個、全球 17 個、日本 11 個技術部落格，以及 20 個 AI 團隊的文章。"
+    },
+    {
+      "q": "英文、日文或韓文文章會顯示中文嗎？",
+      "a": "文章標題會自動翻譯成繁體中文，點選後會開啟原文。"
+    },
+    {
+      "q": "需要註冊嗎？",
+      "a": "不需要。設定與書籤只會儲存在你的瀏覽器中。"
+    }
+  ]
+}
