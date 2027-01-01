@@ -823,6 +823,7 @@ body {
 /* 앱 아이콘 타일: 테마와 무관하게 흰 스쿼클 — 파비콘 서비스가 SVG 아이콘을 흰 배경으로 래스터화하거나(GitHub)
    어두운 로고가 다크 배경에 묻히는 경우를 타일 안으로 흡수 */
 .shortcut-link {
+  text-decoration: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -843,6 +844,14 @@ body {
 .shortcut-icon {
   width: calc(var(--dock-tile, 52px) * 0.58);
   height: calc(var(--dock-tile, 52px) * 0.58);
+}
+
+/* 아이콘을 못 찾은 사이트: 이름 첫 글자. 타일이 두 테마 모두 흰색이라 글자색도 고정 */
+.shortcut-letter {
+  color: #171717;
+  font-size: calc(var(--dock-tile, 52px) * 0.46);
+  font-weight: 600;
+  line-height: 1;
 }
 
 .shortcut-remove {

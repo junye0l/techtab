@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Bookmark, ChevronDown, Globe, GripVertical, Languages, Moon, Newspaper, Plus, Search, Sun, Terminal, TreePine, X } from "lucide-react";
 import "./index.css";
-import { faviconUrl, siteIconUrl, sourceLabel } from "./sourceDomains";
+import { faviconUrl, parentHost, siteIconUrl, sourceLabel } from "./sourceDomains";
 import { extractKeyword, keywordLabel } from "./keywords";
 import { localeTag, LOCALES, useI18n, type Locale, type MessageKey, type TFunc } from "./i18n";
 import GoogleIcon from "./GoogleIcon";
@@ -28,7 +28,10 @@ const RECENT_FEED_SEEN_KEY = "techtab-recent-feed-seen";
 // 마지막 /api/articles 응답 — 새 탭을 열자마자 이걸로 그리고 fetch가 오면 교체 (API 왕복 0.4~1.2s 동안 빈 보드 방지)
 const ARTICLES_CACHE_KEY = "techtab-articles-cache";
 const SHORTCUTS_KEY = "techtab-shortcuts";
-const SHORTCUTS_MAX = 8;
+const SHORTCUTS_MAX = 12;
+const DOCK_SLOTS_MIN = 8;
+// 8칸에서 시작해 꽉 차면 추가용 빈 칸이 하나씩 늘어남
+const dockSlots = (count: number) => Math.min(SHORTCUTS_MAX, Math.max(DOCK_SLOTS_MIN, count + 1));
 const DOCK_SIZE_KEY = "techtab-dock-size";
 const DOCK_SIZE_MIN = 40;
 const DOCK_SIZE_MAX = 72;
@@ -142,6 +145,27 @@ function getInitialShortcuts(): Shortcut[] {
   }
 }
 
+// 아이콘이 없는 주소엔 구글이 404와 함께 16px 지구본을 주는데, <img>는 그것도 정상 로드로 처리함.
+// 그래서 크기로 걸러 상위 도메인(mail.naver.com → naver.com)으로 다시 시도하고, 끝까지 없으면 이름 첫 글자를 보여줌
+// ponytail: 진짜 16px 아이콘뿐인 사이트도 첫 글자로 나옴 (응답 코드는 <img>로 알 수 없음)
+function ShortcutIcon({ host, name }: { host: string; name: string }) {
+  const [current, setCurrent] = useState<string | null>(host);
+  const [loaded, setLoaded] = useState(false);
+  if (!current) return <span className="shortcut-letter" aria-hidden>{[...name][0]?.toUpperCase()}</span>;
+  const next = () => setCurrent(parentHost(current));
+  return (
+    <img
+      src={siteIconUrl(current)}
+      alt=""
+      className="shortcut-icon"
+      style={loaded ? undefined : { visibility: "hidden" }}
+      draggable={false}
+      onLoad={(e) => (e.currentTarget.naturalWidth > 16 ? setLoaded(true) : next())}
+      onError={next}
+    />
+  );
+}
+
 // 하단 플로팅 독: 사용자가 직접 추가하는 바로가기 (크롬 기본 새 탭의 바로가기 대체)
 function ShortcutDock({ t }: { t: TFunc }) {
   const [shortcuts, setShortcuts] = useState<Shortcut[]>(getInitialShortcuts);
@@ -152,6 +176,7 @@ function ShortcutDock({ t }: { t: TFunc }) {
   const [drag, setDrag] = useState<{ url: string; dx: number } | null>(null);
   const listRef = useRef(shortcuts);
   listRef.current = shortcuts;
+  const slots = dockSlots(shortcuts.length - removing.size);
   const suppressClick = useRef(false);
   const setFlipRef = useFlip(shortcuts.map((s) => s.url));
   const [tileSize, setTileSize] = useState(() => {
@@ -161,19 +186,23 @@ function ShortcutDock({ t }: { t: TFunc }) {
 
   // 타일 크기는 루트 CSS 변수로: 독 안의 크기들과 .page 하단 여백이 같이 따라감 (페인트 전에 적용해 깜빡임 없음)
   useLayoutEffect(() => {
-    document.documentElement.style.setProperty("--dock-tile", `${tileSize}px`);
+    // 좁은 창에서는 독이 화면을 넘지 않는 크기까지만 (칸 간격 10px + 독 안팎 여백)
+    document.documentElement.style.setProperty(
+      "--dock-tile",
+      `min(${tileSize}px, calc((100vw - ${slots * 10 + 52}px) / ${slots}))`
+    );
     localStorage.setItem(DOCK_SIZE_KEY, String(tileSize));
-  }, [tileSize]);
+  }, [tileSize, slots]);
 
   // macOS 독처럼 양 끝을 잡고 바깥으로 끌면 커지고 안쪽으로 끌면 작아짐.
-  // 독이 가운데 정렬이라 한쪽을 dx 끌면 폭은 2dx 변함 → 타일 8개(gap 고정)에 나눠 dt = 2dx / 8
+  // 독이 가운데 정렬이라 한쪽을 dx 끌면 폭은 2dx 변함 → 칸 수(gap 고정)로 나눠 dt = 2dx / slots
   function startResize(e: React.PointerEvent<HTMLSpanElement>, side: -1 | 1) {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const x0 = e.clientX;
     const size0 = tileSize;
     const el = e.currentTarget;
-    const move = (ev: PointerEvent) => setTileSize(clampDockSize(size0 + ((ev.clientX - x0) * side * 2) / SHORTCUTS_MAX));
+    const move = (ev: PointerEvent) => setTileSize(clampDockSize(size0 + ((ev.clientX - x0) * side * 2) / slots));
     const end = () => {
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", end);
@@ -264,8 +293,8 @@ function ShortcutDock({ t }: { t: TFunc }) {
     window.addEventListener("pointercancel", end);
   }
 
-  // 독은 항상 SHORTCUTS_MAX칸 고정. 삭제 중인 타일이 접히는 동안 끝에서 빈 칸이 같이 자라서 독 너비가 유지됨
-  const emptySlots = SHORTCUTS_MAX - shortcuts.length;
+  // 삭제로 빈 칸이 새로 생기면, 타일이 접히는 동안 끝에서 같이 자라게 함 (.shortcut-slot-entering)
+  const emptySlots = dockSlots(shortcuts.length) - shortcuts.length;
 
   return (
     <nav className="shortcut-dock" aria-label={t("shortcuts")}>
@@ -287,7 +316,7 @@ function ShortcutDock({ t }: { t: TFunc }) {
             draggable={false}
             onClick={(e) => suppressClick.current && e.preventDefault()}
           >
-            <img src={siteIconUrl(new URL(s.url).hostname)} alt="" className="shortcut-icon" draggable={false} />
+            <ShortcutIcon host={new URL(s.url).hostname} name={s.name} />
           </a>
           <button
             className="shortcut-remove"
@@ -298,7 +327,7 @@ function ShortcutDock({ t }: { t: TFunc }) {
           </button>
         </div>
       ))}
-      {Array.from({ length: emptySlots + removing.size }, (_, i) => (
+      {Array.from({ length: slots - shortcuts.length + removing.size }, (_, i) => (
         <button
           key={`slot-${i}`}
           className={`shortcut-slot ${i >= emptySlots ? "shortcut-slot-entering" : ""}`}

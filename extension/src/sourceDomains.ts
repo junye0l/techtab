@@ -92,6 +92,12 @@ export function siteIconUrl(host: string): string {
   return `https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=128&url=${encodeURIComponent(`https://${host}`)}`;
 }
 
+// 맨 앞 라벨을 뗀 상위 도메인. 더 올라갈 곳이 없거나 IP면 null
+export function parentHost(host: string): string | null {
+  const labels = host.split(".");
+  return labels.length > 2 && !/^[\d.]+$/.test(host) ? labels.slice(1).join(".") : null;
+}
+
 // source 문자열은 selectedSources/order/localStorage/favicon 키라 그대로 두고, 표시할 때만 영어 브랜드명으로 변환
 // (LINE·NHN 등 이미 라틴 문자인 소스는 매핑에 없으면 그대로 통과)
 const SOURCE_LABELS_EN: Record<string, string> = {
