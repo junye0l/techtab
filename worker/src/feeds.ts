@@ -92,7 +92,6 @@ export const FEEDS: { source: string; url: string; region: Region; lang: Lang; m
   { source: "Warp", url: "https://www.warp.dev/blog/feed.xml", region: "ai", lang: "en", minApi: 2 },
   { source: "OpenCode", url: "https://opencode.ai/changelog.xml", region: "ai", lang: "en", minApi: 2 },
   { source: "CodeRabbit", url: "https://www.coderabbit.ai/feed", region: "ai", lang: "en", minApi: 2 },
-  { source: "Replit", url: "https://replit.com/blog/feed.xml", region: "ai", lang: "en", minApi: 2 },
   { source: "Lovable", url: "https://lovable.dev/blog/rss.xml", region: "ai", lang: "en", minApi: 2 },
   { source: "OpenClaw", url: "https://openclaw.ai/rss.xml", region: "ai", lang: "en", minApi: 2 },
   { source: "Raycast", url: "https://www.raycast.com/rss/feed.xml", region: "ai", lang: "en", minApi: 2 },

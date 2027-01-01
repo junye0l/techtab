@@ -12,8 +12,8 @@
 
 - **국내 23개 + 글로벌 17개 + 일본 11개 기업 기술 블로그** RSS 자동 수집 (매시간 갱신)<br>
 *RSS from 23 Korean + 17 global + 11 Japanese companies' engineering blogs, auto-collected and refreshed hourly*
-- **AI 팀 소식 띠** — AI 팀 21곳이 직접 쓴 최신 글을 검색창 아래에서 한 줄씩 보기 (끄기 가능)<br>
-*An **AI team news strip** below the search box — the latest posts from 21 AI teams, one headline at a time (can be turned off)*
+- **AI 팀 소식 띠** — AI 팀 20곳이 직접 쓴 최신 글을 검색창 아래에서 한 줄씩 보기 (끄기 가능)<br>
+*An **AI team news strip** below the search box — the latest posts from 20 AI teams, one headline at a time (can be turned off)*
 - 원하는 기업만 골라서 보드에 추가/제거, **드래그 앤 드롭**으로 순서 변경<br>
 *Add or remove only the companies you want, and reorder columns by drag and drop*
 - **북마크**로 나중에 읽을 글 저장, **읽음 표시**로 이미 본 글 구분<br>

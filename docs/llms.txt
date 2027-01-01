@@ -10,7 +10,7 @@
 
 ## What it does
 - Aggregates 23 Korean company engineering blog RSS feeds (NAVER, Kakao, Toss, Daangn, Woowahan, and more) into one new-tab feed, plus separate views of 17 global (Netflix, Stripe, Cloudflare, GitHub, Meta, and more) and 11 Japanese (Mercari, LY Corporation, ZOZO, DeNA, and more) engineering blogs
-- A news strip under the search box that rotates through the newest post from each of 21 AI teams (OpenAI, Claude, DeepMind, Mistral, Cursor, and more), linking to the original posts; can be turned off
+- A news strip under the search box that rotates through the newest post from each of 20 AI teams (OpenAI, Claude, DeepMind, Mistral, Cursor, and more), linking to the original posts; can be turned off
 - Pick which companies to follow, reorder columns by drag and drop, bookmark posts, mark as read, NEW badges for posts since last visit
 - Korean, English, Japanese, and Traditional Chinese UI; post titles are machine-translated (DeepL) — each straight from its original language (Korean, English, or Japanese) into the others
 - A shortcut dock at the bottom for up to 8 user-chosen sites, replacing Chrome's default new-tab shortcuts

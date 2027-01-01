@@ -14,7 +14,7 @@
 
 국내 23개 + 글로벌 17개 + 일본 11개 기업 기술 블로그 자동 수집 (매시간 갱신)
 
-AI 팀 21곳이 직접 쓴 최신 글을 검색창 아래 소식 띠에서 한 줄씩 보기 (끄기 가능)
+AI 팀 20곳이 직접 쓴 최신 글을 검색창 아래 소식 띠에서 한 줄씩 보기 (끄기 가능)
 
 원하는 기업만 골라서 보드에 추가/제거, 드래그 앤 드롭으로 순서 변경
 
@@ -47,7 +47,7 @@ It auto-collects the RSS feeds of 23 Korean companies every hour, so you can pic
 
 - Auto-collects 23 Korean + 17 global + 11 Japanese engineering blogs (refreshed hourly)
 
-- A news strip below the search box flips through the latest posts from 21 AI teams, one headline at a time (can be turned off)
+- A news strip below the search box flips through the latest posts from 20 AI teams, one headline at a time (can be turned off)
 
 - Add or remove only the companies you want; reorder columns by drag and drop
 
@@ -83,7 +83,7 @@ No sign-up or login, and no personal data is collected. All settings are stored 
 
 - 韓国23社＋海外17社＋日本11社の技術ブログを自動収集（1時間ごとに更新）
 
-- 検索ボックスの下のニュース帯で、AIチーム21組の最新記事を1行ずつ切り替えて表示（オフにできます）
+- 検索ボックスの下のニュース帯で、AIチーム20組の最新記事を1行ずつ切り替えて表示（オフにできます）
 
 - 読みたい企業だけをボードに追加・削除、ドラッグ＆ドロップで並べ替え
 
@@ -119,7 +119,7 @@ No sign-up or login, and no personal data is collected. All settings are stored 
 
 - 自動收集 23 家韓國＋17 家海外＋11 家日本企業的技術部落格（每小時更新）
 
-- 搜尋框下方的消息列會以單行輪播方式，顯示 21 個 AI 團隊的最新文章（可關閉）
+- 搜尋框下方的消息列會以單行輪播方式，顯示 20 個 AI 團隊的最新文章（可關閉）
 
 - 只把想看的公司加入看板或移除，並可拖放調整順序
 

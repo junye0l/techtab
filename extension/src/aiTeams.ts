@@ -26,7 +26,6 @@ export const AI_TEAMS: Record<string, Team> = {
   "Warp": { icon: "warp", desc: d("AI 터미널", "AI terminal", "AIターミナル", "AI 終端機") },
   "OpenCode": { icon: "opencode", desc: d("오픈소스 코딩 에이전트", "Open-source agent", "OSSエージェント", "開源程式代理") },
   "CodeRabbit": { icon: "coderabbit", color: "#ff570a", desc: d("AI 코드 리뷰", "AI code review", "AIコードレビュー", "AI 程式碼審查") },
-  "Replit": { icon: "replit", color: "#ff3c00", desc: d("AI 앱 제작 도구", "AI app builder", "AIアプリ作成ツール", "AI 應用程式製作") },
   "Lovable": { icon: "lovable", color: "#f0509a", desc: d("말로 앱을 만드는 도구", "Build apps by chatting", "会話でアプリを作成", "用對話打造應用程式") },
   "OpenClaw": { icon: "openclaw", color: "#cc3c3c", desc: d("오픈소스 AI 비서", "Open-source assistant", "OSSのAIアシスタント", "開源 AI 助理") },
   "Raycast": { icon: "raycast", color: "#ff6363", desc: d("맥 런처와 AI", "Mac launcher with AI", "AI搭載ランチャー", "內建 AI 的啟動器") },

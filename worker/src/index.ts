@@ -27,7 +27,7 @@ async function withinRateLimit(env: Env, key: string): Promise<boolean> {
 // 영어 제목은 DeepL이 제품명을 뜻으로 옮기거나(Factory → 공장, Gemini 4 → 雙子星 4 號) 문장투로 늘어놓아서 안내문을 같이 보냄.
 // context·custom_instructions는 글자 수로 과금되지 않음 (2027-01 실측). 안내문은 각 300자 이하.
 const EN_CONTEXT =
-  "Headlines from the engineering and product blogs of software and AI companies such as Anthropic (Claude), Google DeepMind (Gemini), OpenAI, Mistral, Factory, Lovable, Amp, Warp, Replit and Cursor. Readers are software developers.";
+  "Headlines from the engineering and product blogs of software and AI companies such as Anthropic (Claude), Google DeepMind (Gemini), OpenAI, Mistral, Factory, Lovable, Amp, Warp and Cursor. Readers are software developers.";
 const EN_RULES = [
   "These are blog post titles. Translate faithfully: never add, drop, summarize or reinterpret information, even if a title is short, playful or unclear.",
   "Keep product, AI model, company and feature names in their original Latin spelling (for example Claude, Gemini, Opus, Factory, Lovable, Mistral). Do not translate them by meaning or transliterate them.",
@@ -278,7 +278,7 @@ async function collectFeeds(env: Env, region: Region | null) {
         continue;
       }
 
-      // 대개 최신순이지만 아닌 피드도 있음(Replit) → 날짜순으로 맞춘 뒤 잘라야 최신 글이 남음. 날짜가 없으면 원래 순서 유지
+      // 대개 최신순이지만 아닌 피드도 있음 → 날짜순으로 맞춘 뒤 잘라야 최신 글이 남음. 날짜가 없으면 원래 순서 유지
       const items = extractItems(xml)
         .sort((a, b) => Date.parse(b.pubDate ?? "") - Date.parse(a.pubDate ?? "") || 0)
         .slice(0, MAX_ITEMS_PER_FEED);
