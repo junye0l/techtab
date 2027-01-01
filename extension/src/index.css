@@ -1070,3 +1070,263 @@ body {
 .region-switch button.region-current {
   color: var(--color-link);
 }
+
+/* 테마 선택: 지구본과 같은 알약인데 버튼이 글자 대신 아이콘. 접히면 현재 테마 아이콘만 32px 자리에 남음 */
+.theme-switch,
+.theme-switch:hover,
+.theme-switch:focus-within {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  padding: 0;
+}
+
+.theme-switch:hover,
+.theme-switch:focus-within {
+  padding: 0 3px;
+}
+
+.theme-switch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-switch button.lang-current {
+  padding: 0 8px;
+}
+
+/* 44px씩이라 테마가 3개여도 알약이 오른쪽 NEW·지구본을 끝까지 덮음 (반쯤 걸치면 지저분함) */
+.theme-switch:hover button,
+.theme-switch:focus-within button {
+  padding: 0 14px;
+}
+
+.theme-switch svg {
+  flex-shrink: 0;
+}
+
+.chip-icon--line {
+  padding: 3px;
+}
+
+/* AI 소식 띠 — 제목·점·회사 색 경계는 canvas(dotBoard.ts)가 그림 */
+.ai-ticker {
+  margin-bottom: var(--space-lg);
+}
+
+.ai-bar {
+  --ai-ink: var(--color-ink);
+  --ai-body: var(--color-body);
+  --ai-mute: var(--color-mute);
+  --ai-card: var(--color-canvas);
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  background: var(--ai-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.ai-bar--matrix {
+  --ai-ink: #d6ffe2;
+  --ai-body: #7fdc9c;
+  --ai-mute: #5aa873;
+  --ai-card: #050b07;
+  box-shadow: 0 0 0 1px rgba(80, 255, 140, 0.22);
+}
+
+.ai-bar--xmas {
+  --ai-ink: #ffffff;
+  --ai-body: #cfe3d8;
+  --ai-mute: #a9c8b8;
+  --ai-card: #12382c;
+  box-shadow: 0 0 0 1px #12382c;
+}
+
+.ai-bar-link {
+  flex: 1;
+  min-width: 0;
+  height: 78px;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.ai-bar-link:focus-visible,
+.ai-expand:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: -2px;
+  border-radius: var(--radius-md);
+}
+
+.ai-who {
+  flex: none;
+  align-self: stretch;
+  width: 204px;
+  display: flex;
+  align-items: center;
+  padding-left: 20px;
+}
+
+.ai-who-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  animation: card-in 0.35s ease-out backwards;
+}
+
+.ai-logo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  object-fit: contain;
+}
+
+:root[data-theme="dark"] .ai-logo--mono,
+.ai-bar--matrix .ai-logo--mono,
+.ai-bar--xmas .ai-logo--mono {
+  filter: invert(1);
+}
+
+.ai-who-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ai-name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--ai-ink);
+}
+
+.ai-desc {
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--ai-body);
+}
+
+.ai-board {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 78px;
+  mask-image: linear-gradient(90deg, #000 82%, transparent);
+}
+
+.ai-ago {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ai-mute, var(--color-mute));
+}
+
+.ai-bar .ai-ago {
+  margin-left: var(--space-md);
+}
+
+.ai-expand {
+  flex: none;
+  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ai-mute);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.ai-expand:hover {
+  color: var(--ai-ink);
+}
+
+.ai-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-md);
+  list-style: none;
+  padding: 0;
+  margin: var(--space-md) 0 0;
+}
+
+.ai-card {
+  position: relative;
+  display: flex;
+  background: var(--color-canvas);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  animation: card-in 0.3s ease-out backwards;
+}
+
+.ai-card a {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px var(--space-md);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.ai-card a.article-link-read {
+  color: var(--color-mute);
+}
+
+.ai-card a:hover .ai-card-title,
+.ai-card a:hover .ai-card-host {
+  color: var(--color-link);
+}
+
+.ai-card:hover .bookmark-toggle,
+.ai-card .bookmark-toggle:focus-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.ai-card-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ai-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-body);
+}
+
+.ai-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 21px;
+}
+
+.ai-card-host {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-mute);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-who-inner,
+  .ai-card {
+    animation: none;
+  }
+}

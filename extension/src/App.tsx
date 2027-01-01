@@ -1,11 +1,13 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Bookmark, ChevronDown, Globe, GripVertical, Languages, Moon, Plus, Search, Sun, X } from "lucide-react";
+import { Bookmark, ChevronDown, Globe, GripVertical, Languages, Moon, Newspaper, Plus, Search, Sun, Terminal, TreePine, X } from "lucide-react";
 import "./index.css";
 import { faviconUrl, siteIconUrl, sourceLabel } from "./sourceDomains";
 import { extractKeyword, keywordLabel } from "./keywords";
-import { localeTag, LOCALES, useI18n, type Locale, type TFunc } from "./i18n";
+import { localeTag, LOCALES, useI18n, type Locale, type MessageKey, type TFunc } from "./i18n";
 import GoogleIcon from "./GoogleIcon";
 import { useFlip } from "./useFlip";
+import AiTicker from "./AiTicker";
+import type { Skin } from "./dotBoard";
 
 const LogoIntroCanvas = lazy(() => import("./LogoIntroCanvas"));
 
@@ -19,6 +21,8 @@ const ARTICLES_PER_COLUMN = 8;
 const RECENT_FEED_DAYS = 7;
 const RECENT_FEED_LIMIT = 40;
 const GLOBAL_FEED_LIMIT = 40;
+const AI_TICKER_DAYS = 30;
+const AI_TICKER_KEY = "techtab-ai-ticker";
 const REFETCH_MIN_INTERVAL_MS = 5 * 60 * 1000;
 const RECENT_FEED_SEEN_KEY = "techtab-recent-feed-seen";
 // 마지막 /api/articles 응답 — 새 탭을 열자마자 이걸로 그리고 fetch가 오면 교체 (API 왕복 0.4~1.2s 동안 빈 보드 방지)
@@ -52,9 +56,9 @@ interface Article {
   region?: Region;
 }
 
-type Region = "kr" | "global" | "jp";
-type AbroadRegion = Exclude<Region, "kr">;
-const REGION_ORIGINAL_LOCALE: Record<Region, Locale> = { kr: "ko", global: "en", jp: "ja" };
+type Region = "kr" | "global" | "jp" | "ai";
+type AbroadRegion = Exclude<Region, "kr" | "ai">;
+const REGION_ORIGINAL_LOCALE: Record<Region, Locale> = { kr: "ko", global: "en", jp: "ja", ai: "en" };
 
 // 읽는 사람 언어의 번역본이 있으면 그걸, 없으면(번역 실패/백필 전, 또는 원문이 이미 그 언어) 원문으로 폴백.
 // 일·중은 그 사이에 영어 번역을 한 번 더 거침 — 국내 글을 한국어 원문으로 보여주는 것보다 영어가 읽힘
@@ -444,10 +448,19 @@ function FlatFeed({
   );
 }
 
-type Theme = "light" | "dark";
+// 매트릭스·크리스마스는 AI 소식 띠만 바꾸고 페이지는 base(라이트/다크)를 그대로 씀. 크리스마스는 12월에만 고를 수 있음
+const THEMES: { id: Skin; base: "light" | "dark"; label: MessageKey; Icon: typeof Sun }[] = [
+  { id: "light", base: "light", label: "themeLight", Icon: Sun },
+  { id: "dark", base: "dark", label: "themeDark", Icon: Moon },
+  { id: "matrix", base: "dark", label: "themeMatrix", Icon: Terminal },
+  ...(new Date().getMonth() === 11
+    ? [{ id: "xmas", base: "light", label: "themeXmas", Icon: TreePine } as const]
+    : []),
+];
 
-function getInitialTheme(): Theme {
-  return localStorage.getItem("techtab-theme") === "dark" ? "dark" : "light";
+function getInitialTheme(): Skin {
+  const saved = localStorage.getItem("techtab-theme");
+  return THEMES.find((th) => th.id === saved)?.id ?? "light";
 }
 
 function getInitialFiltersCollapsed(): boolean {
@@ -521,7 +534,7 @@ export default function App() {
   const { locale, setLocale, t } = useI18n();
   const [articles, setArticles] = useState<Article[]>(getCachedArticles);
   const [selectedSources, setSelectedSources] = useState<Set<string>>(getInitialSelectedSources);
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [theme, setTheme] = useState<Skin>(getInitialTheme);
   const [query, setQuery] = useState("");
   const [expandedColumns, setExpandedColumns] = useState<Set<string>>(new Set());
   const [exitingSources, setExitingSources] = useState<Set<string>>(new Set());
@@ -546,12 +559,18 @@ export default function App() {
       return null;
     }
   });
+  const [showAiTicker, setShowAiTicker] = useState(() => localStorage.getItem(AI_TICKER_KEY) !== "off");
   const lastFetchRef = useRef(0);
+  const baseTheme = THEMES.find((th) => th.id === theme)!.base;
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.theme = baseTheme;
     localStorage.setItem("techtab-theme", theme);
-  }, [theme]);
+  }, [theme, baseTheme]);
+
+  useEffect(() => {
+    localStorage.setItem(AI_TICKER_KEY, showAiTicker ? "on" : "off");
+  }, [showAiTicker]);
 
   useEffect(() => {
     localStorage.setItem("techtab-column-order", JSON.stringify(order));
@@ -625,6 +644,26 @@ export default function App() {
 
   // 메인 보드 / 최신 글 모음 / NEW 버튼은 국내 소스만 다룸. 글로벌·일본은 지역 그리드 전용.
   const krArticles = useMemo(() => articles.filter((a) => a.region === "kr"), [articles]);
+
+  // AI 소식 띠: 팀마다 최근 30일 안의 최신 글 1개만 — 글이 많은 팀이 독차지하지 않도록
+  const aiItems = useMemo(() => {
+    const cutoff = Date.now() - AI_TICKER_DAYS * 24 * 60 * 60 * 1000;
+    const latest = new Map<string, Article>();
+    for (const a of articles) {
+      if (a.region !== "ai" || !a.published_at || !isSafeUrl(a.link)) continue;
+      if (new Date(a.published_at).getTime() < cutoff) continue;
+      const prev = latest.get(a.source);
+      if (!prev || a.published_at > prev.published_at!) latest.set(a.source, a);
+    }
+    return [...latest.values()]
+      .sort((a, b) => (a.published_at! < b.published_at! ? 1 : -1))
+      .map((a) => ({
+        link: a.link,
+        source: a.source,
+        title: displayTitle(a, locale),
+        ago: timeAgo(a.published_at, locale, t("justNow")),
+      }));
+  }, [articles, locale, t]);
 
   const columns = useMemo(() => {
     const bySource = new Map<string, Article[]>();
@@ -825,13 +864,23 @@ export default function App() {
         >
           <Bookmark size={16} fill={showBookmarksOnly ? "currentColor" : "none"} />
         </button>
-        <button
-          className="theme-toggle"
-          onClick={() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
-          aria-label={t("themeAria")}
-        >
-          {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
-        </button>
+        {/* 평소엔 현재 테마 아이콘만, 올리면 옆으로 펼쳐짐 (지구본과 같은 방식) */}
+        <div className="region-slot">
+          <div className="lang-switch theme-switch" role="group" aria-label={t("themeAria")}>
+            {THEMES.map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                className={id === theme ? "lang-current" : ""}
+                onClick={() => setTheme(id)}
+                aria-pressed={id === theme}
+                aria-label={t(label)}
+                title={t(label)}
+              >
+                <Icon size={16} aria-hidden />
+              </button>
+            ))}
+          </div>
+        </div>
         <button
           className={`theme-toggle new-toggle ${showRecentFeed ? "theme-toggle-active" : ""} ${
             hasUnseenRecent && !showRecentFeed ? "new-toggle-bounce" : ""
@@ -883,10 +932,37 @@ export default function App() {
         </div>
       </header>
 
+      {!showBookmarksOnly && !showRecentFeed && !abroadRegion && showAiTicker && aiItems.length > 0 && (
+        <AiTicker
+          items={aiItems}
+          skin={theme}
+          readLinks={readLinks}
+          bookmarks={bookmarks}
+          locale={locale}
+          t={t}
+          onRead={markRead}
+          onToggleBookmark={(link) => {
+            const article = articles.find((a) => a.link === link);
+            if (article) toggleBookmark(article);
+          }}
+        />
+      )}
+
       {!showBookmarksOnly && !showRecentFeed && !abroadRegion && columns.length > 0 && (
         <div className="chips-wrap">
           <div className={`chips-collapse ${filtersCollapsed ? "" : "chips-collapse-expanded"}`}>
             <div className="chips" aria-hidden={filtersCollapsed || undefined}>
+              {aiItems.length > 0 && (
+                <button
+                  className={`chip ${showAiTicker ? "chip-active" : ""}`}
+                  onClick={() => setShowAiTicker((v) => !v)}
+                  aria-pressed={showAiTicker}
+                  tabIndex={filtersCollapsed ? -1 : undefined}
+                >
+                  <Newspaper size={18} className="chip-icon chip-icon--line" aria-hidden />
+                  {t("aiTeams")}
+                </button>
+              )}
               {columns.map(([source]) => (
                 <button
                   key={source}
@@ -915,7 +991,7 @@ export default function App() {
       {!showBookmarksOnly && !showRecentFeed && !abroadRegion && showEmptyHero && (
         <div className="empty-hero">
           <Suspense fallback={<div className="logo-intro-canvas" />}>
-            <LogoIntroCanvas color={theme === "dark" ? "#ededed" : "#171717"} />
+            <LogoIntroCanvas color={baseTheme === "dark" ? "#ededed" : "#171717"} />
           </Suspense>
           <div className="empty-hero-content">
             <p className="empty-hero-title">{t("heroTitle")}</p>

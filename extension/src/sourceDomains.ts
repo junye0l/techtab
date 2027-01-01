@@ -1,3 +1,4 @@
+import { AI_TEAMS } from "./aiTeams";
 import type { Locale } from "./i18n";
 
 // Google 파비콘 서비스가 인식하지 못하는 소스는 번들 로컬 에셋으로 대체
@@ -70,6 +71,9 @@ export function faviconUrl(source: string): string {
   const localIcon = LOCAL_ICON_OVERRIDES[source];
   if (localIcon) return `/${localIcon}`;
 
+  const team = AI_TEAMS[source];
+  if (team) return `/icons/ai/${team.icon}.png`;
+
   const domain = SOURCE_DOMAINS[source];
   return `https://www.google.com/s2/favicons?sz=32&domain=${domain ?? source}`;
 }
@@ -112,6 +116,9 @@ const SOURCE_LABELS_EN: Record<string, string> = {
   "데보션": "DEVOCEAN",
   "데브시스터즈": "Devsisters",
   "요기요": "Yogiyo",
+  "달파": "Dalpha",
+  "래블업": "Lablup",
+  "리벨리온": "Rebellions",
 };
 
 // 일·중도 영문 브랜드명 사용 (회사들이 해외에서 쓰는 공식 표기)

@@ -24,6 +24,20 @@ async function withinRateLimit(env: Env, key: string): Promise<boolean> {
   }
 }
 
+// 영어 제목은 DeepL이 제품명을 뜻으로 옮기거나(Factory → 공장, Gemini 4 → 雙子星 4 號) 문장투로 늘어놓아서 안내문을 같이 보냄.
+// context·custom_instructions는 글자 수로 과금되지 않음 (2027-01 실측). 안내문은 각 300자 이하.
+const EN_CONTEXT =
+  "Headlines from the engineering and product blogs of software and AI companies such as Anthropic (Claude), Google DeepMind (Gemini), OpenAI, Mistral, Factory, Lovable, Amp, Warp, Replit and Cursor. Readers are software developers.";
+const EN_RULES = [
+  "These are blog post titles. Translate faithfully: never add, drop, summarize or reinterpret information, even if a title is short, playful or unclear.",
+  "Keep product, AI model, company and feature names in their original Latin spelling (for example Claude, Gemini, Opus, Factory, Lovable, Mistral). Do not translate them by meaning or transliterate them.",
+];
+const EN_TARGET_RULES: Record<string, string> = {
+  KO: "Use natural, concise Korean title style: end with a noun or a plain form, never with polite endings such as -습니다, -세요, -해요.",
+  // 이 줄이 없으면 위 안내문 때문에 간체가 섞임 (50개 중 4개)
+  "ZH-HANT": "Write in Traditional Chinese as used in Taiwan (繁體中文) only. Never use Simplified Chinese characters.",
+};
+
 // 글 제목 배치 번역 (DeepL Free). 한 요청에 최대 50개, 실패 시 전부 null → 확장에서 원문 폴백
 async function translateTitles(
   titles: string[],
@@ -39,7 +53,15 @@ async function translateTitles(
         Authorization: `DeepL-Auth-Key ${apiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ text: titles, source_lang: sourceLang, target_lang: targetLang }),
+      body: JSON.stringify({
+        text: titles,
+        source_lang: sourceLang,
+        target_lang: targetLang,
+        ...(sourceLang === "EN" && {
+          context: EN_CONTEXT,
+          custom_instructions: [...EN_RULES, EN_TARGET_RULES[targetLang]].filter(Boolean),
+        }),
+      }),
     });
     if (!res.ok) {
       console.error(`DeepL request failed: ${res.status}`);
@@ -47,7 +69,11 @@ async function translateTitles(
     }
     const data = (await res.json()) as { translations?: { text: string }[] };
     const out = data.translations ?? [];
-    return titles.map((_, i) => out[i]?.text ?? null);
+    // 구글의 공식 한글 표기는 제미나이
+    return titles.map((_, i) => {
+      const text = out[i]?.text ?? null;
+      return targetLang === "KO" ? (text?.replace(/Gemini|제미니/g, "제미나이") ?? null) : text;
+    });
   } catch (err) {
     console.error("DeepL request threw", err);
     return titles.map(() => null);
@@ -133,6 +159,10 @@ const MAX_ITEMS_PER_FEED = 30;
 
 // /api/articles가 소스당 내려주는 글 수. 번역도 이 범위(실제로 보이는 글)만 함
 const ARTICLES_PER_SOURCE = 10;
+// 화면에 나오는 행: 소스당 ARTICLES_PER_SOURCE개, AI 팀은 띠에 최신 1개만 나오므로 1개 (DeepL은 평생 100만 자 한도라 안 보이는 글은 번역하지 않음).
+// ?에는 AI_SOURCES를 바인딩. D1 바인딩 상한(100개) 때문에 소스마다 ?를 쓰지 않고 JSON 하나로 넘김
+const SERVED_ROWS = `rn <= CASE WHEN source IN (SELECT value FROM json_each(?)) THEN 1 ELSE ${ARTICLES_PER_SOURCE} END`;
+const AI_SOURCES = JSON.stringify(FEEDS.filter((f) => f.region === "ai").map((f) => f.source));
 
 // 피드 원문 언어별 번역 대상. 일·중은 영어를 거치지 않고 원문에서 바로 번역 (중역하면 오역이 쌓임).
 // 중국어는 번체(ZH-HANT)만 — 중국 본토는 크롬 웹스토어 접속이 막혀 있어 대만·홍콩 기준으로 통일.
@@ -180,13 +210,13 @@ async function translatePending(env: Env, feeds: typeof FEEDS) {
       try {
         const { results: pending } = await env.DB.prepare(
           `SELECT link, title FROM (
-             SELECT link, title, published_at, ${col} AS translated,
+             SELECT link, title, source, published_at, ${col} AS translated,
                     ROW_NUMBER() OVER (PARTITION BY source ORDER BY published_at DESC) AS rn
              FROM articles WHERE source IN (${placeholders})
-           ) WHERE rn <= ${ARTICLES_PER_SOURCE} AND translated IS NULL
+           ) WHERE ${SERVED_ROWS} AND translated IS NULL
            ORDER BY published_at DESC LIMIT 50`
         )
-          .bind(...sources)
+          .bind(...sources, AI_SOURCES)
           .all<{ link: string; title: string }>();
         if (pending.length === 0) continue;
 
@@ -248,8 +278,10 @@ async function collectFeeds(env: Env, region: Region | null) {
         continue;
       }
 
-      // 피드는 관례상 최신순이라 앞에서부터 자르면 최신 글이 남음
-      const items = extractItems(xml).slice(0, MAX_ITEMS_PER_FEED);
+      // 대개 최신순이지만 아닌 피드도 있음(Replit) → 날짜순으로 맞춘 뒤 잘라야 최신 글이 남음. 날짜가 없으면 원래 순서 유지
+      const items = extractItems(xml)
+        .sort((a, b) => Date.parse(b.pubDate ?? "") - Date.parse(a.pubDate ?? "") || 0)
+        .slice(0, MAX_ITEMS_PER_FEED);
 
       for (const item of items) {
         const parsedDate = item.pubDate ? new Date(item.pubDate) : null;
@@ -306,10 +338,10 @@ export default {
              SELECT *, ROW_NUMBER() OVER (PARTITION BY source ORDER BY published_at DESC) AS rn
              FROM articles
              WHERE source IN (${placeholders})
-           ) WHERE rn <= ${ARTICLES_PER_SOURCE}
+           ) WHERE ${SERVED_ROWS}
            ORDER BY published_at DESC`
         )
-          .bind(...sources)
+          .bind(...sources, AI_SOURCES)
           .all<{ source: string }>();
         const regionOf = new Map(feeds.map((f) => [f.source, f.region]));
         const rows = v2 ? results.map((r) => ({ ...r, region: regionOf.get(r.source) })) : results;
@@ -328,9 +360,14 @@ export default {
   },
 
   async scheduled(event: ScheduledEvent, env: Env): Promise<void> {
-    // wrangler.toml crons: "0 * * * *" → 국내, "30 * * * *" → 글로벌, "45 * * * *" → 일본.
+    // wrangler.toml crons: "0 * * * *" → 국내, "30 * * * *" → 글로벌, "45 * * * *" → 일본, "15 * * * *" → AI 팀.
     // 로컬 수동 트리거(cron 문자열 없음)는 전부 수집.
-    const CRON_REGIONS: Record<string, Region> = { "0 * * * *": "kr", "30 * * * *": "global", "45 * * * *": "jp" };
+    const CRON_REGIONS: Record<string, Region> = {
+      "0 * * * *": "kr",
+      "15 * * * *": "ai",
+      "30 * * * *": "global",
+      "45 * * * *": "jp",
+    };
     const region: Region | null = CRON_REGIONS[event.cron] ?? null;
     await collectFeeds(env, region);
     if (region === null || (region === "kr" && new Date(event.scheduledTime).getUTCHours() === 0)) {

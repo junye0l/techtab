@@ -1,5 +1,6 @@
 // 기술 블로그 RSS 목록 (URL 실동작 검증됨)
 // region: "kr" 국내 · "global" 영어권 해외 · "jp" 일본 — /api/articles?v=2 응답에 실려 확장의 뷰를 가름
+//         "ai" 요즘 AI 팀 소식 띠 (회사당 최신 글 1개만 노출. v0.7.0 확장은 모르는 region이라 화면에 안 나옴)
 //         (탭 = 원문 언어. 비미국이라도 블로그가 영어면 global — 한 언어에 활발한 피드가 8개 이상이면 탭 추가)
 // lang:   피드 제목의 원문 언어. cron이 번역 방향을 정함 (index.ts의 TRANSLATIONS)
 // minApi: 2면 /api/articles?v=2 요청에만 포함. v0.6.0 이하 확장은 GLOBAL_SOURCES에 없는 소스를 전부 국내로
@@ -13,12 +14,14 @@
 // 글로벌에서 제외 (2026-09-04 프로빙):
 //   - Uber(406 봇차단), LinkedIn(RSS 폐지 404), DoorDash(403 Cloudflare), Notion(eng 블로그 없음),
 //     Wise(마지막 글 19개월 전), Figma(피드 742개·디자인/제품 섞여 eng 희석)
-//   - OpenAI/DeepMind/Google AI: 발표·리서치 피드라 성격이 달라 "AI 섹션" 별도 검토
-//   - Anthropic/Kimi: RSS 자체가 없음
+//   - Kimi: RSS 자체가 없음
+// AI 팀 중 제외 (2027-01-01 프로빙): Aside·업스테이지(RSS 없음 — 페이지 수집은 추후), Perplexity(약관이 자동 수집 금지),
+//   xAI(403), 뤼튼·라이너·피클(RSS 없음), Granola·Higgsfield·n8n·슈퍼브AI(검색용 글 위주),
+//   올거나이즈·코르카·루닛·스퀴즈비츠(90일간 글 없음)
 // 일본 후보 중 제외 (2026-11-16 프로빙): Cookpad(마지막 글 76일 전·90일 2건), mixi·SmartNews(정지), Recruit·Rakuten(404)
 // 유럽·아시아 영어권 중 제외: Klarna·Skyscanner·BlaBlaCar·Traveloka·Tokopedia·Flipkart(정지), Delivery Hero(403),
 //   Monzo·PhonePe(404), Swiggy(타임아웃), Zomato(빈 피드). 중국·대만은 활발한 피드가 거의 없어 탭 보류.
-export type Region = "kr" | "global" | "jp";
+export type Region = "kr" | "global" | "jp" | "ai";
 export type Lang = "ko" | "en" | "ja";
 export const FEEDS: { source: string; url: string; region: Region; lang: Lang; minApi?: 2 }[] = [
   // ── 국내 ──────────────────────────────────────────────
@@ -76,4 +79,26 @@ export const FEEDS: { source: string; url: string; region: Region; lang: Lang; m
   { source: "pixiv", url: "https://inside.pixiv.blog/feed", region: "jp", lang: "ja", minApi: 2 },
   { source: "Cybozu", url: "https://blog.cybozu.io/feed", region: "jp", lang: "ja", minApi: 2 },
   { source: "GMO Pepabo", url: "https://tech.pepabo.com/feed.xml", region: "jp", lang: "ja", minApi: 2 },
+  // ── AI 팀 (v0.8.0) — 국내 3곳도 이 피드의 제목은 영어 ──────
+  { source: "Claude", url: "https://claude.com/resources/articles/rss.xml", region: "ai", lang: "en", minApi: 2 },
+  { source: "OpenAI", url: "https://openai.com/news/rss.xml", region: "ai", lang: "en", minApi: 2 },
+  { source: "DeepMind", url: "https://deepmind.google/blog/rss.xml", region: "ai", lang: "en", minApi: 2 },
+  { source: "Mistral", url: "https://mistral.ai/news/rss", region: "ai", lang: "en", minApi: 2 },
+  { source: "Cursor", url: "https://cursor.com/changelog/rss.xml", region: "ai", lang: "en", minApi: 2 },
+  { source: "Cognition", url: "https://devin.ai/rss.xml", region: "ai", lang: "en", minApi: 2 },
+  { source: "Factory", url: "https://factory.com/news/rss", region: "ai", lang: "en", minApi: 2 },
+  { source: "Amp", url: "https://ampcode.com/news.rss", region: "ai", lang: "en", minApi: 2 },
+  { source: "Conductor", url: "https://www.conductor.build/changelog/rss.xml", region: "ai", lang: "en", minApi: 2 },
+  { source: "Warp", url: "https://www.warp.dev/blog/feed.xml", region: "ai", lang: "en", minApi: 2 },
+  { source: "OpenCode", url: "https://opencode.ai/changelog.xml", region: "ai", lang: "en", minApi: 2 },
+  { source: "CodeRabbit", url: "https://www.coderabbit.ai/feed", region: "ai", lang: "en", minApi: 2 },
+  { source: "Replit", url: "https://replit.com/blog/feed.xml", region: "ai", lang: "en", minApi: 2 },
+  { source: "Lovable", url: "https://lovable.dev/blog/rss.xml", region: "ai", lang: "en", minApi: 2 },
+  { source: "OpenClaw", url: "https://openclaw.ai/rss.xml", region: "ai", lang: "en", minApi: 2 },
+  { source: "Raycast", url: "https://www.raycast.com/rss/feed.xml", region: "ai", lang: "en", minApi: 2 },
+  { source: "ElevenLabs", url: "https://elevenlabs.io/blog/rss.xml", region: "ai", lang: "en", minApi: 2 },
+  { source: "Suno", url: "https://suno.com/blog/rss.xml", region: "ai", lang: "en", minApi: 2 },
+  { source: "달파", url: "https://dalpha.so/blog/feed.xml", region: "ai", lang: "en", minApi: 2 },
+  { source: "래블업", url: "https://www.backend.ai/rss/blog-rss.xml", region: "ai", lang: "en", minApi: 2 },
+  { source: "리벨리온", url: "https://rebellions.ai/feed/", region: "ai", lang: "en", minApi: 2 },
 ];
