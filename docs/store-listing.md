@@ -14,6 +14,8 @@
 
 국내 23개 + 글로벌 17개 + 일본 11개 기업 기술 블로그 자동 수집 (매시간 갱신)
 
+AI 팀 21곳이 직접 쓴 최신 글을 검색창 아래 소식 띠에서 한 줄씩 보기 (끄기 가능)
+
 원하는 기업만 골라서 보드에 추가/제거, 드래그 앤 드롭으로 순서 변경
 
 지구본 버튼에 마우스를 올려 글로벌·일본 블로그를 골라 최신순 한 화면에 모아보기
@@ -32,12 +34,8 @@
 
 다크/라이트 모드, Google 검색창 내장
 
-
 ■ 개인정보
 회원가입이나 로그인이 필요 없고, 어떠한 개인정보도 수집하지 않습니다. 모든 설정은 브라우저에만 저장됩니다. 자세한 내용은 개인정보처리방침을 참고하세요.
-
-■ 코드
-소스코드는 GitHub에서 볼 수 있습니다: https://github.com/junye0l/techtab
 
 ## 상세 설명 (English)
 
@@ -48,6 +46,8 @@ It auto-collects the RSS feeds of 23 Korean companies every hour, so you can pic
 ■ Features
 
 - Auto-collects 23 Korean + 17 global + 11 Japanese engineering blogs (refreshed hourly)
+
+- A news strip below the search box flips through the latest posts from 21 AI teams, one headline at a time (can be turned off)
 
 - Add or remove only the companies you want; reorder columns by drag and drop
 
@@ -71,9 +71,6 @@ It auto-collects the RSS feeds of 23 Korean companies every hour, so you can pic
 
 No sign-up or login, and no personal data is collected. All settings are stored only in your browser. See the privacy policy for details.
 
-■ Code
-Source on GitHub: https://github.com/junye0l/techtab
-
 ## 詳細説明 (日本語)
 
 > 短い説明（拡張機能の説明文）は `extension/public/_locales/ja/messages.json` から自動で入ります。
@@ -85,6 +82,8 @@ Source on GitHub: https://github.com/junye0l/techtab
 ■ 主な機能
 
 - 韓国23社＋海外17社＋日本11社の技術ブログを自動収集（1時間ごとに更新）
+
+- 検索ボックスの下のニュース帯で、AIチーム21組の最新記事を1行ずつ切り替えて表示（オフにできます）
 
 - 読みたい企業だけをボードに追加・削除、ドラッグ＆ドロップで並べ替え
 
@@ -108,9 +107,6 @@ Source on GitHub: https://github.com/junye0l/techtab
 
 会員登録やログインは不要で、個人情報は一切収集しません。すべての設定はブラウザ内にのみ保存されます。詳しくはプライバシーポリシーをご覧ください。
 
-■ コード
-ソースコードは GitHub で公開しています: https://github.com/junye0l/techtab
-
 ## 詳細說明 (繁體中文)
 
 > 簡短說明（擴充功能說明）會自動從 `extension/public/_locales/zh_TW/messages.json` 帶入。CWS 後台的 `zh_CN` 分頁也貼上同一份繁體中文。
@@ -122,6 +118,8 @@ Source on GitHub: https://github.com/junye0l/techtab
 ■ 主要功能
 
 - 自動收集 23 家韓國＋17 家海外＋11 家日本企業的技術部落格（每小時更新）
+
+- 搜尋框下方的消息列會以單行輪播方式，顯示 21 個 AI 團隊的最新文章（可關閉）
 
 - 只把想看的公司加入看板或移除，並可拖放調整順序
 
@@ -144,6 +142,3 @@ Source on GitHub: https://github.com/junye0l/techtab
 ■ 隱私權
 
 不需註冊或登入，也不會收集任何個人資料。所有設定只會儲存在你的瀏覽器中。詳情請參閱隱私權政策。
-
-■ 程式碼
-原始碼公開於 GitHub：https://github.com/junye0l/techtab

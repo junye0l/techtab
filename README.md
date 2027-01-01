@@ -12,6 +12,8 @@
 
 - **국내 23개 + 글로벌 17개 + 일본 11개 기업 기술 블로그** RSS 자동 수집 (매시간 갱신)<br>
 *RSS from 23 Korean + 17 global + 11 Japanese companies' engineering blogs, auto-collected and refreshed hourly*
+- **AI 팀 소식 띠** — AI 팀 21곳이 직접 쓴 최신 글을 검색창 아래에서 한 줄씩 보기 (끄기 가능)<br>
+*An **AI team news strip** below the search box — the latest posts from 21 AI teams, one headline at a time (can be turned off)*
 - 원하는 기업만 골라서 보드에 추가/제거, **드래그 앤 드롭**으로 순서 변경<br>
 *Add or remove only the companies you want, and reorder columns by drag and drop*
 - **북마크**로 나중에 읽을 글 저장, **읽음 표시**로 이미 본 글 구분<br>
@@ -28,8 +30,8 @@
 *Korean, English, Japanese, and Traditional Chinese — post titles are auto-translated straight from each post's original language*
 - 자주 가는 사이트를 하단 **바로가기 독**에 최대 8개까지 고정 (크롬 기본 새 탭의 바로가기 대체)<br>
 *Pin up to 8 favorite sites to a **shortcut dock** at the bottom — replacing Chrome's default new-tab shortcuts*
-- 다크/라이트 모드, Google 검색창 내장<br>
-*Dark/light mode, with a built-in Google search box*
+- 라이트/다크/매트릭스 테마, Google 검색창 내장<br>
+*Light, dark, and Matrix themes, with a built-in Google search box*
 - 처음 열었을 때 3D로 조립되는 로고 인트로 (three.js)<br>
 *A 3D logo intro that assembles itself on first open (three.js)*
 
