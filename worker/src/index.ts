@@ -255,8 +255,11 @@ async function collectFeeds(env: Env, region: Region | null) {
         const parsedDate = item.pubDate ? new Date(item.pubDate) : null;
         const publishedAt = parsedDate && !isNaN(parsedDate.getTime()) ? parsedDate.toISOString() : now;
 
+        // INSERT OR IGNORE는 무시된 중복도 rows_written 1로 과금됨 (매시간 같은 글 재삽입 → 하루 ~2.2만 행, 무료 한도 10만의 22%).
+        // NOT EXISTS로 먼저 걸러내면 중복은 읽기(UNIQUE 인덱스 조회)만 발생 — 실측 rows_written 1 → 0.
         await env.DB.prepare(
-          "INSERT OR IGNORE INTO articles (link, title, source, published_at, fetched_at) VALUES (?, ?, ?, ?, ?)"
+          `INSERT INTO articles (link, title, source, published_at, fetched_at)
+           SELECT ?1, ?2, ?3, ?4, ?5 WHERE NOT EXISTS (SELECT 1 FROM articles WHERE link = ?1)`
         )
           .bind(item.link, item.title, feed.source, publishedAt, now)
           .run();
