@@ -106,7 +106,7 @@ body {
   border-radius: var(--radius-full);
 }
 
-.google-icon-circle {
+.search-icon {
   flex: 0 0 auto;
   width: 50px;
   height: 50px;
@@ -115,6 +115,7 @@ body {
   justify-content: center;
   border-radius: 50%;
   background: var(--color-canvas-soft-2);
+  color: var(--color-mute);
 }
 
 .search-input {
@@ -1017,6 +1018,13 @@ body {
 .shortcut-field input.shortcut-url {
   font-family: var(--font-mono);
   font-size: 12px;
+}
+
+.shortcut-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-mute);
 }
 
 .shortcut-form-actions {

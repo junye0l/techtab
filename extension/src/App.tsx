@@ -1,10 +1,9 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Bookmark, ChevronDown, Globe, GripVertical, Languages, Moon, Newspaper, Plus, Search, Sun, Terminal, TreePine, X } from "lucide-react";
+import { ArrowRight, Bookmark, ChevronDown, Globe, GripVertical, Languages, Moon, Newspaper, Plus, Search, Sun, Terminal, TreePine, X } from "lucide-react";
 import "./index.css";
 import { faviconUrl, parentHost, siteIconUrl, sourceLabel } from "./sourceDomains";
 import { extractKeyword, keywordLabel } from "./keywords";
 import { localeTag, LOCALES, useI18n, type Locale, type MessageKey, type TFunc } from "./i18n";
-import GoogleIcon from "./GoogleIcon";
 import { useFlip } from "./useFlip";
 import AiTicker from "./AiTicker";
 import type { Skin } from "./dotBoard";
@@ -98,10 +97,14 @@ function timeAgo(iso: string | null, locale: Locale, justNow: string): string {
   return rtf.format(-Math.floor(hours / 24), "day");
 }
 
+declare const chrome: { search: { query(info: { text: string; disposition: "CURRENT_TAB" }): Promise<void> } };
+
+// 웹스토어 정책: 새 탭의 검색은 사용자가 크롬에 설정한 기본 검색엔진을 따라야 함. npm run dev에는 chrome.search가 없어 구글로 대신함
 function runSearch(query: string) {
-  const trimmed = query.trim();
-  if (!trimmed) return;
-  window.location.href = `https://www.google.com/search?q=${encodeURIComponent(trimmed)}`;
+  const text = query.trim();
+  if (!text) return;
+  if (import.meta.env.DEV) window.location.href = `https://www.google.com/search?q=${encodeURIComponent(text)}`;
+  else chrome.search.query({ text, disposition: "CURRENT_TAB" });
 }
 
 // RSS 링크는 외부 소스에서 오므로, javascript: 등 위험한 스킴이 섞여 들어와도 클릭 시 실행되지 않도록 재검증
@@ -354,6 +357,7 @@ function ShortcutDock({ t }: { t: TFunc }) {
             URL
             <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="github.com" className="shortcut-url" />
           </label>
+          <p className="shortcut-note">{t("shortcutIconNote")}</p>
           <div className="shortcut-form-actions">
             <button type="button" className="shortcut-cancel" onClick={closeForm}>
               {t("cancel")}
@@ -867,8 +871,8 @@ export default function App() {
       <header className="header">
         <h1>TechTab</h1>
         <div className="search-wrap">
-          <div className="google-icon-circle">
-            <GoogleIcon size={26} />
+          <div className="search-icon">
+            <Search size={20} />
           </div>
           <input
             className="search-input"
@@ -883,7 +887,7 @@ export default function App() {
             onClick={() => runSearch(query)}
             aria-label={t("searchAria")}
           >
-            <Search size={18} />
+            <ArrowRight size={18} />
           </button>
         </div>
         <button

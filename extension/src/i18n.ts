@@ -32,7 +32,7 @@ export function detectLocale(): Locale {
 }
 
 const KO = {
-  searchPlaceholder: "Google 검색...",
+  searchPlaceholder: "검색...",
   searchAria: "검색",
   bookmarksAria: "북마크 보기",
   themeAria: "테마 선택",
@@ -69,6 +69,7 @@ const KO = {
   shortcutAdd: "바로가기 추가",
   shortcutRemove: "바로가기 삭제",
   shortcutName: "이름",
+  shortcutIconNote: "Google에 도메인을 보내 아이콘을 가져와요",
   cancel: "취소",
   add: "추가",
 } as const;
@@ -79,7 +80,7 @@ export type TFunc = (key: MessageKey) => string;
 const MESSAGES: Record<Locale, Record<MessageKey, string>> = {
   ko: KO,
   en: {
-    searchPlaceholder: "Search Google...",
+    searchPlaceholder: "Search...",
     searchAria: "Search",
     bookmarksAria: "Show bookmarks",
     themeAria: "Choose theme",
@@ -116,11 +117,12 @@ const MESSAGES: Record<Locale, Record<MessageKey, string>> = {
     shortcutAdd: "Add shortcut",
     shortcutRemove: "Remove shortcut",
     shortcutName: "Name",
+    shortcutIconNote: "Sends the domain to Google for its icon",
     cancel: "Cancel",
     add: "Add",
   },
   ja: {
-    searchPlaceholder: "Google で検索...",
+    searchPlaceholder: "検索...",
     searchAria: "検索",
     bookmarksAria: "ブックマークを表示",
     themeAria: "テーマを選択",
@@ -157,12 +159,13 @@ const MESSAGES: Record<Locale, Record<MessageKey, string>> = {
     shortcutAdd: "ショートカットを追加",
     shortcutRemove: "ショートカットを削除",
     shortcutName: "名前",
+    shortcutIconNote: "ドメインを Google に送りアイコンを取得",
     cancel: "キャンセル",
     add: "追加",
   },
   // 대만식 표기 (軟體·資料·搜尋·書籤·新增)
   zh: {
-    searchPlaceholder: "Google 搜尋...",
+    searchPlaceholder: "搜尋...",
     searchAria: "搜尋",
     bookmarksAria: "顯示書籤",
     themeAria: "選擇主題",
@@ -199,6 +202,7 @@ const MESSAGES: Record<Locale, Record<MessageKey, string>> = {
     shortcutAdd: "新增捷徑",
     shortcutRemove: "移除捷徑",
     shortcutName: "名稱",
+    shortcutIconNote: "會將網域傳送給 Google 以取得圖示",
     cancel: "取消",
     add: "新增",
   },
