@@ -30,7 +30,7 @@ AI 팀 21곳이 직접 쓴 최신 글을 검색창 아래 소식 띠에서 한 �
 
 한국어/영어/일본어/중국어(번체) UI, 글 제목 자동 번역 (각 글의 원문 언어에서 한국어·영어·일본어·중국어로 바로 번역)
 
-자주 가는 사이트를 하단 독에 최대 8개까지 바로가기로 추가, 순서 변경, 독 크기 변경 가능 (크롬 기본 새 탭의 바로가기 대체)
+자주 가는 사이트를 하단 독에 최대 12개까지 바로가기로 추가, 순서 변경, 독 크기 변경 가능 (크롬 기본 새 탭의 바로가기 대체)
 
 다크/라이트 모드, Google 검색창 내장
 
@@ -63,7 +63,7 @@ It auto-collects the RSS feeds of 23 Korean companies every hour, so you can pic
 
 - Korean, English, Japanese, and Traditional Chinese UI, with article titles auto-translated — each straight from its original language
 
-- Pin up to 8 favorite sites to a shortcut dock at the bottom — drag to reorder, resize the dock to fit; it replaces Chrome's default new-tab shortcuts
+- Pin up to 12 favorite sites to a shortcut dock at the bottom — drag to reorder, resize the dock to fit; it replaces Chrome's default new-tab shortcuts
 
 - Dark/light mode with a built-in Google search box
 
@@ -99,7 +99,7 @@ No sign-up or login, and no personal data is collected. All settings are stored 
 
 - 日本語・韓国語・英語・中国語（繁体字）の UI。記事タイトルは日本語に自動翻訳
 
-- よく使うサイトを下部のドックに最大8つまでショートカットとして追加、並べ替えやドックのサイズ変更も可能（Chrome 標準の新しいタブのショートカットの代わりに）
+- よく使うサイトを下部のドックに最大12個までショートカットとして追加、並べ替えやドックのサイズ変更も可能（Chrome 標準の新しいタブのショートカットの代わりに）
 
 - ダーク／ライトモード、Google 検索ボックス内蔵
 
@@ -135,7 +135,7 @@ No sign-up or login, and no personal data is collected. All settings are stored 
 
 - 支援繁體中文、韓文、英文、日文介面，文章標題自動翻譯成繁體中文
 
-- 可將常用網站加入底部 Dock，最多 8 個捷徑，並可調整順序與 Dock 大小（取代 Chrome 預設新分頁的捷徑）
+- 可將常用網站加入底部 Dock，最多 12 個捷徑，並可調整順序與 Dock 大小（取代 Chrome 預設新分頁的捷徑）
 
 - 深色／淺色模式，內建 Google 搜尋框
 

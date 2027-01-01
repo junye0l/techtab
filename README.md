@@ -28,8 +28,8 @@
 *Auto-extracted keyword badges from titles (AI, Kafka, LLM, …)*
 - **한국어 / 영어 / 일본어 / 중국어(번체) 지원** — 제목을 각 글의 원문 언어에서 바로 자동 번역<br>
 *Korean, English, Japanese, and Traditional Chinese — post titles are auto-translated straight from each post's original language*
-- 자주 가는 사이트를 하단 **바로가기 독**에 최대 8개까지 고정 (크롬 기본 새 탭의 바로가기 대체)<br>
-*Pin up to 8 favorite sites to a **shortcut dock** at the bottom — replacing Chrome's default new-tab shortcuts*
+- 자주 가는 사이트를 하단 **바로가기 독**에 최대 12개까지 고정 (크롬 기본 새 탭의 바로가기 대체)<br>
+*Pin up to 12 favorite sites to a **shortcut dock** at the bottom — replacing Chrome's default new-tab shortcuts*
 - 라이트/다크/매트릭스 테마, Google 검색창 내장<br>
 *Light, dark, and Matrix themes, with a built-in Google search box*
 - 처음 열었을 때 3D로 조립되는 로고 인트로 (three.js)<br>
