@@ -112,8 +112,10 @@ const AI_SOURCES = JSON.stringify(FEEDS.filter((f) => f.region === "ai").map((f)
 // 피드 원문 언어별 번역 대상. 일·중은 영어를 거치지 않고 원문에서 바로 번역 (중역하면 오역이 쌓임).
 // 중국어는 번체만 — 중국 본토는 크롬 웹스토어 접속이 막혀 있어 대만·홍콩 기준으로 통일.
 // col은 이 표의 고정 리터럴이라 외부 입력이 아님 (SQL에 끼워 넣어도 인젝션 무관) — 외부 값으로 바꾸지 말 것.
-const TRANSLATIONS: Record<Lang, { lang: Target; col: string }[]> = {
+// only: 국내·일본 블로그가 영어로 쓴 제목은 그 나라 말로도 번역 (제목에 한글/가나·한자가 하나도 없는 글만, 원문은 영어로 봄).
+const TRANSLATIONS: Record<Lang, { lang: Target; col: string; only?: string }[]> = {
   ko: [
+    { lang: "ko", col: "title_ko", only: "AND title NOT GLOB '*[가-힣]*'" },
     { lang: "en", col: "title_en" },
     { lang: "ja", col: "title_ja" },
     { lang: "zh", col: "title_zh" },
@@ -124,14 +126,15 @@ const TRANSLATIONS: Record<Lang, { lang: Target; col: string }[]> = {
     { lang: "zh", col: "title_zh" },
   ],
   ja: [
+    { lang: "ja", col: "title_ja", only: "AND title NOT GLOB '*[ぁ-んァ-ヶ一-鿿]*'" },
     { lang: "ko", col: "title_ko" },
     { lang: "en", col: "title_en" },
     { lang: "zh", col: "title_zh" },
   ],
 };
 
-// 번역은 피드마다가 아니라 "원문 언어 × 대상 언어"마다 AI 1번 (한 요청 최대 TRANSLATE_BATCH개).
-// 피드마다 대상 3개씩 부르면 국내 패스가 23 fetch + AI 69번으로 무료 플랜 subrequest 상한(50)을 넘음 → 23 + 3.
+// 번역은 피드마다가 아니라 "원문 언어 × 대상 언어"마다 AI 1번 (+ only가 걸린 영어 제목용 1번, 한 요청 최대 TRANSLATE_BATCH개).
+// 피드마다 대상 3개씩 부르면 국내 패스가 23 fetch + AI 69번으로 무료 플랜 subrequest 상한(50)을 넘음 → 23 + 4.
 // 대상 컬럼이 비어 있는 행을 최신순으로: 새 글 + 지난 실패분 재시도 + 백필을 한 쿼리로 겸함.
 // 실제로 보이는 소스당 최신 ARTICLES_PER_SOURCE개 안에서만 골라서, 화면에 안 나오는 옛 글엔 한도를 안 씀.
 // ponytail: 특정 제목이 계속 실패하면 매시간 재시도됨 — TRANSLATE_BATCH 상한이라 폭주는 아니고 확장에 폴백이 있어 무해.
@@ -142,14 +145,14 @@ async function translatePending(env: Env, feeds: typeof FEEDS) {
     if (sources.length === 0) continue;
     const placeholders = sources.map(() => "?").join(", ");
 
-    for (const { lang: target, col } of TRANSLATIONS[lang]) {
+    for (const { lang: target, col, only = "" } of TRANSLATIONS[lang]) {
       try {
         const { results: pending } = await env.DB.prepare(
           `SELECT link, title FROM (
              SELECT link, title, source, published_at, ${col} AS translated,
                     ROW_NUMBER() OVER (PARTITION BY source ORDER BY published_at DESC) AS rn
              FROM articles WHERE source IN (${placeholders})
-           ) WHERE ${SERVED_ROWS} AND translated IS NULL
+           ) WHERE ${SERVED_ROWS} AND translated IS NULL ${only}
            ORDER BY published_at DESC LIMIT ${TRANSLATE_BATCH}`
         )
           .bind(...sources, AI_SOURCES)
@@ -159,7 +162,7 @@ async function translatePending(env: Env, feeds: typeof FEEDS) {
         const translated = await translateTitles(
           env.AI,
           pending.map((r) => r.title),
-          lang,
+          only ? "en" : lang,
           target
         );
         const updates = pending.flatMap((r, i) =>
@@ -278,9 +281,14 @@ export default {
            ORDER BY published_at DESC`
         )
           .bind(...sources, AI_SOURCES)
-          .all<{ source: string }>();
-        const regionOf = new Map(feeds.map((f) => [f.source, f.region]));
-        const rows = v2 ? results.map((r) => ({ ...r, region: regionOf.get(r.source) })) : results;
+          .all<{ source: string; title: string; title_ko: string | null; title_ja: string | null }>();
+        const feedOf = new Map(feeds.map((f) => [f.source, f]));
+        const rows = results.map((r) => {
+          const feed = feedOf.get(r.source);
+          // 국내·일본 블로그의 영어 제목: 확장은 그 나라 글이면 title을 원문으로 그대로 보여주므로, 번역을 title에 넣고 영어 원문은 title_en으로
+          const own = feed?.lang === "ko" ? r.title_ko : feed?.lang === "ja" ? r.title_ja : null;
+          return { ...r, ...(own && { title: own, title_en: r.title }), ...(v2 && { region: feed?.region }) };
+        });
         articlesCache.set(cacheKey, { at: Date.now(), body: JSON.stringify(rows) });
       }
       return new Response(articlesCache.get(cacheKey)!.body, {
