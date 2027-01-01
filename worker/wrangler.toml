@@ -7,6 +7,10 @@ binding = "DB"
 database_name = "hackertab-kr"
 database_id = "82199233-01fe-48a2-87d5-78dde44d44e2"
 
+# 글 제목 번역 (src/translate.ts). 로컬 wrangler dev에서도 실제 계정의 무료 한도를 씀
+[ai]
+binding = "AI"
+
 [triggers]
 # 무료 플랜 subrequest 상한(요청당 50) 회피 — 국내 :00(23+3), AI :15(21+3), 글로벌 :30(17+3), 일본 :45(11+3)에 나눠 수집
 crons = ["0 * * * *", "15 * * * *", "30 * * * *", "45 * * * *"]

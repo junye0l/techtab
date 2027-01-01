@@ -49,7 +49,7 @@
 - Cloudflare Workers + D1 (SQLite)
 - fast-xml-parser로 RSS/Atom 피드 파싱 · RSS/Atom feed parsing
 - Cron Trigger로 매시간 자동 수집 · hourly auto-collection
-- DeepL API로 글 제목 자동 번역 (국내→영·일·중, 글로벌→한·일·중, 중국어는 번체) · post-title auto-translation (KO→EN/JA/ZH-Hant, global→KO/JA/ZH-Hant)
+- Cloudflare Workers AI(Gemma 4)로 글 제목 자동 번역 (국내→영·일·중, 글로벌→한·일·중, 중국어는 번체) · post-title auto-translation (KO→EN/JA/ZH-Hant, global→KO/JA/ZH-Hant)
 
 ## 프로젝트 구조 · Project structure
 
