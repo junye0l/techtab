@@ -4,6 +4,12 @@
 
 국내 + 해외(영어권·일본) 기술 블로그를 새 탭에서 모아보세요. 관심 기업만 골라 나만의 피드로. 매시간 자동 수집, 제목 자동 번역.
 
+## 개인정보 보호 탭
+
+전용 목적: 새 탭 페이지에서 국내외 기업의 기술 블로그와 AI 팀의 최신 글을 모아 보여줍니다.
+
+`search` 권한 사유: 새 탭 상단의 검색창에 사용자가 직접 입력한 검색어를 크롬에 설정된 기본 검색엔진으로 검색하기 위해 사용합니다. 사용자가 검색을 실행할 때만 chrome.search.query를 호출하며, 검색어를 저장하거나 저희 서버로 보내지 않습니다.
+
 ## 상세 설명 (한국어)
 
 국내 기술 블로그를 중심으로, 영어권 글로벌 기업과 일본 기업의 기술 블로그까지 새 탭에서 모아보는 확장 프로그램입니다.
@@ -32,7 +38,7 @@ AI 팀 20곳이 직접 쓴 최신 글을 검색창 아래 소식 띠에서 한 �
 
 자주 가는 사이트를 하단 독에 최대 12개까지 바로가기로 추가, 순서 변경, 독 크기 변경 가능 (크롬 기본 새 탭의 바로가기 대체)
 
-다크/라이트 모드, Google 검색창 내장
+다크/라이트 모드, 크롬에 설정한 기본 검색엔진을 쓰는 검색창 내장
 
 ■ 개인정보
 회원가입이나 로그인이 필요 없고, 어떠한 개인정보도 수집하지 않습니다. 모든 설정은 브라우저에만 저장됩니다. 자세한 내용은 개인정보처리방침을 참고하세요.
@@ -65,7 +71,7 @@ It auto-collects the RSS feeds of 23 Korean companies every hour, so you can pic
 
 - Pin up to 12 favorite sites to a shortcut dock at the bottom — drag to reorder, resize the dock to fit; it replaces Chrome's default new-tab shortcuts
 
-- Dark/light mode with a built-in Google search box
+- Dark/light mode with a built-in search box that uses your default search engine
 
 ■ Privacy
 
@@ -101,7 +107,7 @@ No sign-up or login, and no personal data is collected. All settings are stored 
 
 - よく使うサイトを下部のドックに最大12個までショートカットとして追加、並べ替えやドックのサイズ変更も可能（Chrome 標準の新しいタブのショートカットの代わりに）
 
-- ダーク／ライトモード、Google 検索ボックス内蔵
+- ダーク／ライトモード、Chrome の既定の検索エンジンを使う検索ボックス内蔵
 
 ■ プライバシー
 
@@ -137,7 +143,7 @@ No sign-up or login, and no personal data is collected. All settings are stored 
 
 - 可將常用網站加入底部 Dock，最多 12 個捷徑，並可調整順序與 Dock 大小（取代 Chrome 預設新分頁的捷徑）
 
-- 深色／淺色模式，內建 Google 搜尋框
+- 深色／淺色模式，內建搜尋框，使用你在 Chrome 中設定的預設搜尋引擎
 
 ■ 隱私權
 
